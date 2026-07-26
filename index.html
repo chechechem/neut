@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>중화 적정 가상 실험실 | 강산-강염기 적정</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf3e6;
+  --paper-deep:#f0e6d2;
+  --ink:#2b241a;
+  --ink-soft:#5c5142;
+  --navy:#1f3a52;
+  --navy-deep:#12283b;
+  --burgundy:#8c3b3b;
+  --burgundy-deep:#6b2b2b;
+  --gold:#b8863b;
+  --teal:#2f6a63;
+  --line:#d8c9a8;
+  --acid-blue:#5b8fb0;
+  --base-rose:#c8798c;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(circle at 10% 5%, rgba(184,134,59,0.10), transparent 40%),
+    radial-gradient(circle at 95% 90%, rgba(31,58,82,0.08), transparent 45%),
+    var(--paper);
+  color:var(--ink);
+  font-family:'Gowun Dodum', sans-serif;
+  min-height:100vh;
+  padding:28px;
+}
+.bg-grain{
+  position:fixed; inset:0; pointer-events:none; opacity:0.05; z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{max-width:1400px;margin:0 auto;position:relative;z-index:1;}
+
+header{
+  display:flex; align-items:baseline; justify-content:space-between;
+  border-bottom:3px double var(--navy);
+  padding-bottom:14px; margin-bottom:22px; flex-wrap:wrap; gap:8px;
+}
+header h1{
+  font-family:'Gowun Batang', serif; font-weight:700;
+  font-size:30px; color:var(--navy-deep); margin:0; letter-spacing:0.5px;
+}
+header h1 span{color:var(--burgundy);}
+header .sub{font-size:13px; color:var(--ink-soft); letter-spacing:1.5px; text-transform:uppercase;}
+
+.layout{
+  display:grid;
+  grid-template-columns:280px 1fr 400px;
+  gap:20px;
+}
+@media (max-width:1150px){ .layout{grid-template-columns:1fr;} }
+
+.panel{
+  background:#fffdf8;
+  border:1px solid var(--line);
+  border-radius:6px;
+  box-shadow:0 2px 0 var(--line), 0 8px 20px -12px rgba(31,58,82,0.25);
+  padding:18px;
+}
+.panel h2{
+  font-family:'Gowun Batang', serif; font-size:16px; margin:0 0 14px 0;
+  color:var(--navy); display:flex; align-items:center; gap:8px;
+  border-bottom:1px solid var(--line); padding-bottom:8px;
+}
+.panel h2::before{content:''; width:8px; height:8px; background:var(--burgundy); border-radius:50%; display:inline-block;}
+
+.field{margin-bottom:16px;}
+.field label{
+  display:flex; justify-content:space-between; font-size:13px;
+  color:var(--ink-soft); margin-bottom:6px;
+}
+.field label b{color:var(--navy-deep); font-family:'Space Mono', monospace; font-weight:700;}
+select, input[type=range]{width:100%;}
+select{
+  padding:6px 8px; border:1px solid var(--line); border-radius:4px;
+  background:var(--paper); font-family:'Gowun Dodum',sans-serif; font-size:14px; color:var(--ink);
+}
+input[type=range]{
+  -webkit-appearance:none; height:5px; border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--line)); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+  background:var(--navy); border:2px solid var(--paper); box-shadow:0 0 0 1px var(--navy);
+  cursor:pointer; margin-top:-1px;
+}
+.divider{height:1px; background:var(--line); margin:16px 0;}
+
+.acid-tag, .base-tag{
+  display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px;
+  font-family:'Space Mono',monospace; margin-bottom:10px; letter-spacing:0.5px;
+}
+.acid-tag{background:rgba(91,143,176,0.15); color:var(--acid-blue); border:1px solid var(--acid-blue);}
+.base-tag{background:rgba(200,121,140,0.15); color:var(--base-rose); border:1px solid var(--base-rose);}
+
+.btn-row{display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;}
+button{
+  font-family:'Gowun Dodum', sans-serif; font-size:13px; cursor:pointer;
+  border-radius:4px; padding:10px 12px; border:1px solid var(--navy);
+  background:var(--navy); color:#fdf8ec; transition:all .15s ease; flex:1;
+}
+button:hover{background:var(--navy-deep); transform:translateY(-1px);}
+button.secondary{background:transparent; color:var(--navy); border:1px solid var(--navy);}
+button.secondary:hover{background:rgba(31,58,82,0.08);}
+button.warn{background:var(--burgundy); border-color:var(--burgundy);}
+button.warn:hover{background:var(--burgundy-deep);}
+button:disabled{opacity:0.4; cursor:not-allowed; transform:none;}
+
+/* ---- Lab stage ---- */
+.stage{
+  display:flex; flex-direction:column; align-items:center; position:relative;
+  min-height:560px;
+}
+.eq{
+  font-family:'Space Mono',monospace; font-size:13px; color:var(--ink-soft);
+  background:var(--paper-deep); border:1px dashed var(--line); border-radius:6px;
+  padding:8px 14px; margin-bottom:10px; text-align:center;
+}
+.apparatus{position:relative; width:260px; height:430px;}
+
+.buret-body{
+  position:absolute; left:50%; top:0; transform:translateX(-50%);
+  width:46px; height:280px; border:2px solid var(--navy); border-radius:4px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.6));
+  overflow:hidden;
+}
+.buret-liquid{
+  position:absolute; left:0; right:0; bottom:0; background:var(--base-rose);
+  transition:height 0.15s linear, background 0.3s ease;
+}
+.buret-ticks{position:absolute; inset:0;}
+.tick{position:absolute; left:0; width:100%; height:1px; background:rgba(43,36,26,0.25);}
+.tick.major{background:rgba(43,36,26,0.55);}
+.tick-label{
+  position:absolute; right:-32px; font-size:9px; font-family:'Space Mono',monospace;
+  color:var(--ink-soft); transform:translateY(-50%);
+}
+.stopcock{
+  position:absolute; left:50%; top:280px; transform:translateX(-50%);
+  width:14px; height:16px; background:var(--gold); border:1px solid var(--navy-deep); border-radius:2px;
+}
+.buret-tip{
+  position:absolute; left:50%; top:296px; transform:translateX(-50%);
+  width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent;
+  border-top:10px solid var(--navy);
+}
+.drop{
+  position:absolute; left:50%; top:306px; width:6px; height:8px; margin-left:-3px;
+  background:var(--base-rose); border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity:0; z-index:5;
+}
+.drop.falling{ animation:fall 0.45s linear; }
+@keyframes fall{
+  0%{opacity:1; top:306px;}
+  90%{opacity:1;}
+  100%{opacity:0; top:388px;}
+}
+
+.flask-wrap{position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:180px; height:150px;}
+.flask{
+  position:absolute; inset:0;
+}
+.flask-liquid{
+  position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+  width:10px; background:var(--acid-blue); border-radius:0 0 60px 60px;
+  transition:height 0.2s ease, background 0.3s ease, width 0.2s ease;
+  z-index:1;
+}
+.ripple{
+  position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,0.7);
+  opacity:0; z-index:2; pointer-events:none;
+}
+.ripple.go{ animation:ripple 0.6s ease-out; }
+@keyframes ripple{
+  0%{width:6px;height:2px;opacity:0.8;}
+  100%{width:70px;height:16px;opacity:0;}
+}
+.flask-glass{
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  z-index:3; pointer-events:none;
+}
+.stir-plate{
+  position:absolute; bottom:-10px; left:50%; transform:translateX(-50%);
+  width:150px; height:14px; background:var(--navy-deep); border-radius:3px;
+}
+
+.readout{
+  display:flex; gap:14px; margin-top:16px; width:100%; justify-content:center;
+}
+.lcd{
+  background:var(--navy-deep); border:3px solid var(--navy); border-radius:8px;
+  padding:10px 18px; text-align:center; min-width:130px;
+}
+.lcd .label{font-size:10px; color:#9fc7c2; letter-spacing:2px; font-family:'Space Mono',monospace;}
+.lcd .value{font-size:34px; font-family:'Space Mono',monospace; color:#eafff9; font-weight:700; text-shadow:0 0 8px rgba(150,255,220,0.5);}
+.lcd .unit{font-size:11px; color:#9fc7c2;}
+
+.info-strip{
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px; width:100%;
+}
+.info-box{
+  background:var(--paper-deep); border:1px solid var(--line); border-radius:6px;
+  padding:8px 10px; text-align:center;
+}
+.info-box .k{font-size:10.5px; color:var(--ink-soft);}
+.info-box .v{font-size:16px; font-family:'Space Mono',monospace; color:var(--navy-deep); font-weight:700;}
+
+.warning{
+  margin-top:10px; font-size:12px; color:var(--burgundy-deep); background:rgba(140,59,59,0.08);
+  border:1px solid rgba(140,59,59,0.35); border-radius:5px; padding:8px 10px; display:none;
+}
+.warning.show{display:block;}
+
+/* ---- Graph panel ---- */
+.graph-tabs{display:flex; gap:6px; margin-bottom:10px;}
+.graph-tabs button{flex:1; padding:6px; font-size:12px;}
+.graph-tabs button.active{background:var(--burgundy); border-color:var(--burgundy);}
+canvas{width:100%; display:block; background:#fffef9; border:1px solid var(--line); border-radius:4px;}
+
+.indicator-note{
+  margin-top:10px; font-size:12px; color:var(--ink-soft); line-height:1.5;
+  border-left:3px solid var(--gold); padding:6px 10px; background:var(--paper-deep);
+}
+.legend{display:flex; gap:14px; font-size:11px; color:var(--ink-soft); margin-top:8px; flex-wrap:wrap;}
+.legend span{display:inline-flex; align-items:center; gap:5px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+footer{
+  text-align:center; margin-top:26px; font-size:11px; color:var(--ink-soft);
+  letter-spacing:0.5px;
+}
+</style>
+</head>
+<body>
+<div class="bg-grain"></div>
+<div class="wrap">
+
+  <header>
+    <h1>중화 적정 가상 실험실 <span>· NEUTRALIZATION TITRATION</span></h1>
+    <div class="sub">강산 + 강염기 · Acid–Base Titration Simulator</div>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT: controls -->
+    <div class="panel">
+      <h2>용액 설정</h2>
+
+      <span class="acid-tag">⬤ 삼각플라스크 (산, 시료)</span>
+      <div class="field">
+        <label>산의 가수 (n) <b id="acidNVal">1</b></label>
+        <select id="acidN">
+          <option value="1">1가 (예: HCl)</option>
+          <option value="2">2가 (예: H₂SO₄)</option>
+          <option value="3">3가 (예: H₃PO₄ 유사)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>산의 몰농도 (M) <b id="acidCVal">0.10</b> M</label>
+        <input type="range" id="acidC" min="0.01" max="1.00" step="0.01" value="0.10">
+      </div>
+      <div class="field">
+        <label>산 용액의 부피 <b id="acidVVal">50</b> mL</label>
+        <input type="range" id="acidV" min="10" max="100" step="1" value="50">
+      </div>
+
+      <div class="divider"></div>
+
+      <span class="base-tag">⬤ 뷰렛 (염기, 적정용 표준용액)</span>
+      <div class="field">
+        <label>염기의 가수 (n) <b id="baseNVal">1</b></label>
+        <select id="baseN">
+          <option value="1">1가 (예: NaOH)</option>
+          <option value="2">2가 (예: Ba(OH)₂)</option>
+          <option value="3">3가</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>염기의 몰농도 (M) <b id="baseCVal">0.10</b> M</label>
+        <input type="range" id="baseC" min="0.01" max="1.00" step="0.01" value="0.10">
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <label>지시약 선택</label>
+        <select id="indicator">
+          <option value="none">없음 (무색 관찰)</option>
+          <option value="pp" selected>페놀프탈레인</option>
+          <option value="btb">BTB (브로모티몰블루)</option>
+          <option value="litmus">리트머스</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>적정 속도 <b id="speedVal">0.5</b> mL/s</label>
+        <input type="range" id="speed" min="0.1" max="3" step="0.1" value="0.5">
+      </div>
+
+      <div class="btn-row">
+        <button id="playBtn">▶ 적정 시작</button>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" id="dropBtn">＋ 한 방울 (0.1 mL)</button>
+      </div>
+      <div class="btn-row">
+        <button class="warn" id="resetBtn">⟲ 실험 초기화</button>
+      </div>
+
+      <div class="warning" id="capWarning">⚠ 계산된 당량점 부피가 뷰렛 최대 용량(100 mL)을 초과합니다. 농도나 부피 값을 조정하세요.</div>
+    </div>
+
+    <!-- CENTER: stage -->
+    <div class="panel stage">
+      <div class="eq" id="eqText">H⁺ (aq) + OH⁻ (aq) → H₂O (l)</div>
+
+      <div class="apparatus">
+        <div class="buret-body">
+          <div class="buret-liquid" id="buretLiquid" style="height:100%;"></div>
+          <div class="buret-ticks" id="buretTicks"></div>
+        </div>
+        <div class="stopcock"></div>
+        <div class="buret-tip"></div>
+        <div class="drop" id="drop"></div>
+
+        <div class="flask-wrap">
+          <div class="flask-liquid" id="flaskLiquid"></div>
+          <div class="ripple" id="ripple"></div>
+          <svg class="flask-glass" width="180" height="150" viewBox="0 0 180 150">
+            <path d="M 75 10 L 75 55 L 30 130 Q 20 145 40 145 L 140 145 Q 160 145 150 130 L 105 55 L 105 10"
+                  fill="none" stroke="#1f3a52" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="67" y1="10" x2="83" y2="10" stroke="#1f3a52" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stir-plate"></div>
+      </div>
+
+      <div class="readout">
+        <div class="lcd">
+          <div class="label">pH METER</div>
+          <div class="value" id="phValue">–</div>
+          <div class="unit">현재 pH</div>
+        </div>
+        <div class="lcd">
+          <div class="label">BURET</div>
+          <div class="value" id="volValue">0.0</div>
+          <div class="unit">첨가 부피 (mL)</div>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <div class="info-box"><div class="k">이론적 당량점</div><div class="v" id="veqBox">– mL</div></div>
+        <div class="info-box"><div class="k">현재 액성</div><div class="v" id="stateBox">–</div></div>
+        <div class="info-box"><div class="k">지시약 색</div><div class="v" id="colorBox">–</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: graph -->
+    <div class="panel">
+      <h2>실시간 적정 곡선</h2>
+      <canvas id="graph" width="360" height="360"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:#8c3b3b"></span>pH 곡선</span>
+        <span><span class="dot" style="background:#b8863b"></span>당량점 (이론값)</span>
+        <span><span class="dot" style="background:#2f6a63"></span>현재 위치</span>
+      </div>
+      <div class="indicator-note" id="indicatorNote">
+        페놀프탈레인은 pH 8.2 부근에서 무색 → 분홍색으로 변합니다. 강산-강염기 적정의 당량점(pH 7)보다 살짝 늦게 변색되지만, 변색 구간이 좁아 강산-강염기 적정에 널리 사용됩니다.
+      </div>
+    </div>
+
+  </div>
+
+  <footer>고등학교 화학Ⅰ · 산과 염기의 중화 반응 · 가상 실험 시뮬레이션 (교육용, 실제 실험값과 차이가 있을 수 있음)</footer>
+</div>
+
+<script>
+// ================= STATE =================
+const els = {
+  acidN: document.getElementById('acidN'),
+  acidC: document.getElementById('acidC'),
+  acidV: document.getElementById('acidV'),
+  baseN: document.getElementById('baseN'),
+  baseC: document.getElementById('baseC'),
+  indicator: document.getElementById('indicator'),
+  speed: document.getElementById('speed'),
+  playBtn: document.getElementById('playBtn'),
+  dropBtn: document.getElementById('dropBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+  capWarning: document.getElementById('capWarning'),
+  buretLiquid: document.getElementById('buretLiquid'),
+  buretTicks: document.getElementById('buretTicks'),
+  drop: document.getElementById('drop'),
+  flaskLiquid: document.getElementById('flaskLiquid'),
+  ripple: document.getElementById('ripple'),
+  phValue: document.getElementById('phValue'),
+  volValue: document.getElementById('volValue'),
+  veqBox: document.getElementById('veqBox'),
+  stateBox: document.getElementById('stateBox'),
+  colorBox: document.getElementById('colorBox'),
+  eqText: document.getElementById('eqText'),
+  graph: document.getElementById('graph'),
+  indicatorNote: document.getElementById('indicatorNote'),
+};
+
+const BURET_CAP = 100; // mL
+let vBase = 0;         // mL of base added so far
+let history = [];      // {v, ph}
+let playing = false;
+let timer = null;
+let locked = false;    // locks concentration/volume inputs once titration starts
+
+const indicatorNotes = {
+  none: "지시약을 사용하지 않으면 색 변화 없이 pH 값만으로 반응을 관찰합니다.",
+  pp: "페놀프탈레인은 pH 8.2 부근에서 무색 → 분홍색으로 변합니다. 강산-강염기 적정의 당량점(pH 7)보다 살짝 늦게 변색되지만, 변색 구간이 좁아 강산-강염기 적정에 널리 사용됩니다.",
+  btb: "BTB는 산성(pH 6 이하)에서 노란색, 중성 부근(pH 6~7.6)에서 초록색, 염기성(pH 7.6 이상)에서 파란색을 나타냅니다.",
+  litmus: "리트머스는 산성에서 붉은색, 염기성에서 푸른색을 나타내며 변색 범위가 넓어 정밀한 당량점 판별에는 적합하지 않습니다."
+};
+
+// ================= HELPERS =================
+function acidParams(){
+  return {
+    n: parseInt(els.acidN.value),
+    C: parseFloat(els.acidC.value),
+    V: parseFloat(els.acidV.value)
+  };
+}
+function baseParams(){
+  return {
+    n: parseInt(els.baseN.value),
+    C: parseFloat(els.baseC.value)
+  };
+}
+
+function computeVeq(){
+  const a = acidParams(), b = baseParams();
+  const molH = a.n * a.C * a.V; // mmol (using mL*M = mmol)
+  return molH / (b.n * b.C);    // mL of base
+}
+
+function computePH(vB){
+  const a = acidParams(), b = baseParams();
+  const molH = a.n * a.C * a.V;      // mmol H+
+  const molOH = b.n * b.C * vB;      // mmol OH-
+  const totalVol = (a.V + vB) / 1000; // L
+  const diff = molH - molOH;         // mmol
+  const eps = 1e-6 * Math.max(molH, 1);
+
+  if (Math.abs(diff) < eps || totalVol <= 0) return 7.0;
+
+  if (diff > 0){
+    const Hconc = (diff/1000) / totalVol; // mol/L
+    return -Math.log10(Hconc);
+  } else {
+    const OHconc = (-diff/1000) / totalVol;
+    let pOH = -Math.log10(OHconc);
+    return 14 - pOH;
+  }
+}
+
+function indicatorColor(ph, type){
+  if (type === 'none') return {css:'var(--acid-blue)', label:'무색(관찰안함)'};
+  if (type === 'pp'){
+    if (ph < 8.0) return {css:'#eef3f6', label:'무색'};
+    if (ph < 9.5){
+      const t = (ph-8.0)/1.5;
+      return {css:`rgba(220,120,160,${0.25+t*0.5})`, label:'변색 중 (분홍)'};
+    }
+    return {css:'#d94f8c', label:'진한 분홍'};
+  }
+  if (type === 'btb'){
+    if (ph < 6.0) return {css:'#e9d84a', label:'노란색(산성)'};
+    if (ph < 7.6) return {css:'#4fae7d', label:'초록색(중성)'};
+    return {css:'#3f6fd1', label:'파란색(염기성)'};
+  }
+  if (type === 'litmus'){
+    if (ph < 7) return {css:'#c2455a', label:'붉은색(산성)'};
+    if (ph < 7.3) return {css:'#8a6ea0', label:'보라색(전이)'};
+    return {css:'#3d5fae', label:'푸른색(염기성)'};
+  }
+}
+
+// ================= RENDER: buret ticks =================
+function buildBuretTicks(){
+  els.buretTicks.innerHTML = '';
+  const totalTicks = 20; // every 5 mL over 100 mL
+  for (let i=0;i<=totalTicks;i++){
+    const val = i*5;
+    const pct = (val/BURET_CAP)*100;
+    const div = document.createElement('div');
+    div.className = 'tick' + (val%10===0 ? ' major':'');
+    div.style.top = pct+'%';
+    els.buretTicks.appendChild(div);
+    if (val%20===0){
+      const lab = document.createElement('div');
+      lab.className='tick-label';
+      lab.style.top = pct+'%';
+      lab.textContent = val;
+      els.buretTicks.appendChild(lab);
+    }
+  }
+}
+buildBuretTicks();
+
+// ================= RENDER: main update =================
+function render(){
+  const veq = computeVeq();
+  const ph = computePH(vBase);
+  const a = acidParams();
+
+  // LCD
+  els.phValue.textContent = ph.toFixed(2);
+  els.volValue.textContent = vBase.toFixed(1);
+  els.veqBox.textContent = isFinite(veq) ? veq.toFixed(1)+' mL' : '– mL';
+
+  let stateLabel = '중성';
+  if (ph < 6.5) stateLabel = '산성';
+  else if (ph > 7.5) stateLabel = '염기성';
+  els.stateBox.textContent = stateLabel;
+
+  // buret liquid remaining
+  const remain = Math.max(0, BURET_CAP - vBase);
+  els.buretLiquid.style.height = (remain/BURET_CAP*100)+'%';
+
+  // indicator color
+  const indType = els.indicator.value;
+  const col = indicatorColor(ph, indType);
+  els.colorBox.textContent = col.label;
+  els.flaskLiquid.style.background = indType==='none' ? 'var(--acid-blue)' : col.css;
+
+  // flask liquid volume -> height/width scaling
+  const totalMl = a.V + vBase;
+  const h = Math.min(95, 18 + totalMl*0.7);
+  const w = Math.min(130, 40 + totalMl*0.7);
+  els.flaskLiquid.style.height = h+'px';
+  els.flaskLiquid.style.width = w+'px';
+
+  // warning
+  els.capWarning.classList.toggle('show', veq > BURET_CAP || !isFinite(veq));
+
+  // history + graph
+  drawGraph(veq);
+}
+
+// ================= GRAPH =================
+const ctx = els.graph.getContext('2d');
+function drawGraph(veq){
+  const W = els.graph.width, H = els.graph.height;
+  const padL=38, padR=14, padT=14, padB=30;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+  const xMax = BURET_CAP;
+
+  ctx.clearRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle = '#e7ddc4';
+  ctx.lineWidth=1;
+  ctx.font = '10px monospace';
+  ctx.fillStyle = '#5c5142';
+  for (let p=0; p<=14; p+=2){
+    const y = padT + plotH - (p/14)*plotH;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+    ctx.fillText(p, 6, y+3);
+  }
+  for (let v=0; v<=xMax; v+=20){
+    const x = padL + (v/xMax)*plotW;
+    ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+plotH); ctx.stroke();
+    ctx.fillText(v, x-6, H-14);
+  }
+  ctx.strokeStyle = '#2b241a';
+  ctx.strokeRect(padL,padT,plotW,plotH);
+  ctx.fillText('pH', 4, padT-4);
+  ctx.fillText('첨가 부피(mL)', W-70, H-2);
+
+  // theoretical curve (light guide line)
+  ctx.strokeStyle = 'rgba(31,58,82,0.25)';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for (let v=0; v<=xMax; v+=1){
+    const ph = computePH(v);
+    const x = padL + (v/xMax)*plotW;
+    const y = padT + plotH - (Math.max(0,Math.min(14,ph))/14)*plotH;
+    if (v===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // measured (actual progressed) curve
+  if (history.length>1){
+    ctx.strokeStyle = '#8c3b3b';
+    ctx.lineWidth=2.5;
+    ctx.beginPath();
+    history.forEach((pt,i)=>{
+      const x = padL + (pt.v/xMax)*plotW;
+      const y = padT + plotH - (Math.max(0,Math.min(14,pt.ph))/14)*plotH;
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  }
+
+  // equivalence marker
+  if (isFinite(veq) && veq<=xMax){
+    const x = padL + (veq/xMax)*plotW;
+    const y = padT + plotH - (7/14)*plotH;
+    ctx.strokeStyle = '#b8863b';
+    ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b8863b';
+    ctx.beginPath(); ctx.arc(x,y,4,0,7); ctx.fill();
+  }
+
+  // current point
+  if (history.length>0){
+    const last = history[history.length-1];
+    const x = padL + (last.v/xMax)*plotW;
+    const y = padT + plotH - (Math.max(0,Math.min(14,last.ph))/14)*plotH;
+    ctx.fillStyle = '#2f6a63';
+    ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill();
+  }
+}
+
+// ================= TITRATION ENGINE =================
+function addVolume(deltaMl){
+  vBase = Math.min(BURET_CAP, vBase + deltaMl);
+  history.push({v: vBase, ph: computePH(vBase)});
+  render();
+  triggerDrop();
+  if (vBase >= BURET_CAP){
+    stopPlaying();
+  }
+}
+
+function triggerDrop(){
+  els.drop.style.background = els.flaskLiquid.style.background;
+  els.drop.classList.remove('falling');
+  void els.drop.offsetWidth; // reflow to restart animation
+  els.drop.classList.add('falling');
+  setTimeout(()=>{
+    els.ripple.classList.remove('go');
+    void els.ripple.offsetWidth;
+    els.ripple.classList.add('go');
+  }, 380);
+}
+
+function startPlaying(){
+  if (vBase >= BURET_CAP) return;
+  playing = true;
+  locked = true;
+  toggleInputs(false);
+  els.playBtn.textContent = '⏸ 일시정지';
+  const rate = parseFloat(els.speed.value); // mL/s
+  timer = setInterval(()=>{
+    addVolume(rate/5); // update 5x per second
+  }, 200);
+}
+function stopPlaying(){
+  playing = false;
+  clearInterval(timer);
+  els.playBtn.textContent = '▶ 적정 시작';
+}
+
+function toggleInputs(enabled){
+  [els.acidN, els.acidC, els.acidV, els.baseN, els.baseC].forEach(el=> el.disabled = !enabled);
+}
+
+function resetAll(){
+  stopPlaying();
+  vBase = 0;
+  history = [];
+  locked = false;
+  toggleInputs(true);
+  render();
+}
+
+// ================= EVENTS =================
+els.acidN.addEventListener('change', ()=>{ document.getElementById('acidNVal').textContent = els.acidN.value; render(); });
+els.acidC.addEventListener('input', ()=>{ document.getElementById('acidCVal').textContent = parseFloat(els.acidC.value).toFixed(2); render(); });
+els.acidV.addEventListener('input', ()=>{ document.getElementById('acidVVal').textContent = els.acidV.value; render(); });
+els.baseN.addEventListener('change', ()=>{ document.getElementById('baseNVal').textContent = els.baseN.value; render(); });
+els.baseC.addEventListener('input', ()=>{ document.getElementById('baseCVal').textContent = parseFloat(els.baseC.value).toFixed(2); render(); });
+els.speed.addEventListener('input', ()=>{ document.getElementById('speedVal').textContent = parseFloat(els.speed.value).toFixed(1); });
+els.indicator.addEventListener('change', ()=>{
+  els.indicatorNote.textContent = indicatorNotes[els.indicator.value];
+  render();
+});
+
+els.playBtn.addEventListener('click', ()=>{
+  if (playing) stopPlaying(); else startPlaying();
+});
+els.dropBtn.addEventListener('click', ()=>{
+  if (playing) return;
+  locked = true; toggleInputs(false);
+  addVolume(0.1);
+});
+els.resetBtn.addEventListener('click', resetAll);
+
+// init
+els.indicatorNote.textContent = indicatorNotes[els.indicator.value];
+history.push({v:0, ph:computePH(0)});
+render();
+</script>
+</body>
+</html>
